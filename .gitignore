@@ -1,0 +1,8 @@
+# Local Google Apps Script source & setup guide (keep out of public GitHub Pages)
+google-apps-script/
+
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

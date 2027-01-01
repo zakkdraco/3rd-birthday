@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Zakk Dracul Balen Turns 3! — Carnival Birthday Invitation</title>
+  <meta name="description" content="Step right up! You're invited to celebrate Zakk Dracul Balen's 3rd Birthday Carnival on January 30, 2027 at 9:30 A.M. — Jollibee Bayani Road." />
+
+  <!-- Open Graph / Social Sharing Preview (Messenger, Viber, WhatsApp) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Zakk Dracul Balen Turns 3! 🎪 Carnival Birthday Invitation" />
+  <meta property="og:description" content="Come one, come all! Join us on January 30, 2027 at 9:30 A.M. at Jollibee Bayani Road for Zakk's magical 3rd Birthday Carnival!" />
+  <meta property="og:image" content="assets/scene1-entrance.jpg" />
+  <meta name="theme-color" content="#c81d25" />
+
+  <!-- Playful Rounded Storybook Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Preload Key WebP Assets for Instant Silky Playback -->
+  <div class="sr-only" aria-hidden="true">
+    <img src="assets/scene1-entrance.webp" alt="" />
+    <img src="assets/scene2-inside.webp" alt="" />
+    <img src="assets/scene3-finale.webp" alt="" />
+    <img src="assets/zakk-welcome.webp" alt="" />
+    <img src="assets/zakk-pointing.webp" alt="" />
+    <img src="assets/zakk-bow.webp" alt="" />
+  </div>
+
+  <!-- Top Floating Carnival Chapter Nav & Controls -->
+  <header class="carnival-nav" role="navigation" aria-label="Invitation Chapters">
+    <div class="nav-pill">
+      <button type="button" class="nav-step is-active" data-target="0.00" aria-label="Go to Welcome scene">
+        <span class="nav-dot"></span>
+        <span class="nav-label">Welcome</span>
+      </button>
+      <button type="button" class="nav-step" data-target="0.56" aria-label="Go to Party Details scene">
+        <span class="nav-dot"></span>
+        <span class="nav-label">Details</span>
+      </button>
+      <button type="button" class="nav-step" data-target="0.96" aria-label="Go to RSVP and Thank You scene">
+        <span class="nav-dot"></span>
+        <span class="nav-label">RSVP</span>
+      </button>
+      <div class="nav-progress-track" aria-hidden="true">
+        <div class="nav-progress-fill" id="navProgressFill"></div>
+      </div>
+    </div>
+
+    <button type="button" class="sound-toggle" id="musicToggle" aria-pressed="false" title="Play or pause background party music">
+      <span class="eq-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span class="sound-icon" id="musicIcon" aria-hidden="true">🎵</span>
+      <span class="sound-text" id="musicLabel">Play Music</span>
+    </button>
+  </header>
+
+  <!-- Subtle Floating Autoplay Prompt Pill (auto-hides once music plays or dismissed) -->
+  <button type="button" class="music-nudge" id="musicNudge" aria-label="Tap to start Can't Stop the Feeling background music">
+    <span class="nudge-note" aria-hidden="true">🎶</span>
+    <span>Tap for Party Music: <strong>Can't Stop the Feeling!</strong></span>
+  </button>
+
+  <!-- Background Audio Sources (Local MP3 preferred -> Official YouTube IFrame -> Web Audio Groove Fallback) -->
+  <audio id="bgAudio" preload="none" loop playsinline>
+    <source src="assets/music/cant-stop-the-feeling.mp3" type="audio/mpeg" />
+  </audio>
+  <div id="ytMusicHost" class="yt-music-host" aria-hidden="true"></div>
+
+  <!-- Fixed Full-Viewport 3D Multi-Plane Motion Stage -->
+  <main class="stage-viewport" id="stageViewport">
+
+    <!-- ============================================================
+         SCENE 1: WELCOME AT THE CARNIVAL ENTRANCE
+         ============================================================ -->
+    <section class="scene scene-1" id="scene1" aria-label="Welcome to Zakk's 3rd Birthday Carnival">
+      <div class="scene-bg-wrap" id="s1BgWrap">
+        <picture>
+          <source srcset="assets/scene1-entrance.webp" type="image/webp" />
+          <img src="assets/scene1-entrance.jpg" alt="Vibrant colorful 3D kids carnival entrance with excited families and kids walking in" class="scene-bg s1-bg" />
+        </picture>
+        <div class="s1-sky-vignette"></div>
+      </div>
+
+      <!-- Animated Floating Decorative Balloons (Depth Layer) -->
+      <div class="floating-balloons" id="s1Balloons" aria-hidden="true">
+        <div class="balloon b-red" style="--x: 9%; --y: 64%; --s: 1.05; --delay: 0s;"></div>
+        <div class="balloon b-gold" style="--x: 16%; --y: 44%; --s: 0.82; --delay: 1.1s;"></div>
+        <div class="balloon b-blue" style="--x: 86%; --y: 56%; --s: 1.0; --delay: 0.5s;"></div>
+        <div class="balloon b-pink" style="--x: 92%; --y: 38%; --s: 0.78; --delay: 1.7s;"></div>
+      </div>
+
+      <!-- Welcome Header Banner -->
+      <div class="s1-hero-content" id="s1Hero">
+        <div class="carnival-ribbon-badge">
+          <span class="star">★</span>
+          <span>STEP RIGHT UP &amp; JOIN THE FUN!</span>
+          <span class="star">★</span>
+        </div>
+
+        <h1 class="s1-title">
+          <span class="title-welcome">Welcome to</span>
+          <span class="title-name">Zakk Dracul Balen's</span>
+        </h1>
+
+        <div class="s1-turning-row">
+          <span class="turning-text">Turning</span>
+          <span class="turning-three-badge" aria-label="3">
+            <span class="three-num">3</span>
+            <span class="three-sparkle s-a">✦</span>
+            <span class="three-sparkle s-b">✦</span>
+          </span>
+          <span class="turning-text">Carnival Bash!</span>
+        </div>
+
+        <p class="s1-subtitle">Come see the magic &amp; step inside the happiest show in town!</p>
+      </div>
+
+      <!-- Zakk Welcoming Foreground Character -->
+      <div class="zakk-stage zakk-s1-wrap" id="s1ZakkWrap">
+        <div class="zakk-ground-shadow"></div>
+        <picture>
+          <source srcset="assets/zakk-welcome.webp" type="image/webp" />
+          <img src="assets/zakk-welcome.png" alt="Zakk Dracul Balen waving joyfully and inviting guests to enter the carnival" class="zakk-img zakk-interactive" id="zakkWelcome" />
+        </picture>
+      </div>
+
+      <!-- Scroll Down Prompt -->
+      <button type="button" class="scroll-cue" id="scrollCue" aria-label="Scroll down to enter the carnival">
+        <span class="scroll-cue-text">Scroll to Enter the Carnival</span>
+        <span class="scroll-cue-arrows" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </section>
+
+    <!-- ============================================================
+         SCENE 2: INSIDE THE CARNIVAL — ANIMAL ACTS & PARTY DETAILS
+         ============================================================ -->
+    <section class="scene scene-2" id="scene2" aria-label="Inside the Carnival — Party Date, Time, and Location">
+      <div class="scene-bg-wrap" id="s2BgWrap">
+        <picture>
+          <source srcset="assets/scene2-inside.webp" type="image/webp" />
+          <img src="assets/scene2-inside.jpg" alt="Inside the colorful carnival big top with a bear walking a tightrope, elephant on a ball, bunny in a hat, and juggling monkey" class="scene-bg s2-bg" />
+        </picture>
+        <!-- Theatrical Stage Spotlights & Contrast Scrim -->
+        <div class="stage-spotlights" aria-hidden="true">
+          <div class="spot-beam spot-left"></div>
+          <div class="spot-beam spot-center"></div>
+          <div class="spot-beam spot-right"></div>
+        </div>
+        <div class="s2-ambient-scrim"></div>
+      </div>
+
+      <!-- Subtle Animated Circus Sparkles & Juggling Energy -->
+      <div class="s2-circus-accents" id="s2Accents" aria-hidden="true">
+        <div class="circus-marquee-top">
+          <span class="top-tag">🎪 LIVE UNDER THE BIG TOP!</span>
+        </div>
+      </div>
+
+      <!-- Main Spacious Foreground Composition: Zakk Pointing -> Glowing Details Marquee -->
+      <div class="s2-layout" id="s2Layout">
+
+        <!-- Zakk Pointing Pose -->
+        <div class="zakk-stage zakk-s2-wrap" id="s2ZakkWrap">
+          <div class="zakk-ground-shadow shadow-warm"></div>
+          <div class="pointer-sparkle" aria-hidden="true">✨</div>
+          <picture>
+            <source srcset="assets/zakk-pointing.webp" type="image/webp" />
+            <img src="assets/zakk-pointing.png" alt="Zakk pointing excitedly toward the birthday party date, time, and venue details" class="zakk-img zakk-interactive" id="zakkPointing" />
+          </picture>
+          <a
+            href="https://maps.app.goo.gl/9dciQDqSXgGb9wyJ6?g_st=ac"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mobile-tap-bubble"
+            aria-label="Open Google Maps directions"
+          >
+            <span>👆 Tap the details above for Google Maps!</span>
+          </a>
+        </div>
+
+        <!-- Premium Illuminated Carnival Marquee Event Details Board -->
+        <div class="s2-details-col" id="s2CardWrap">
+          <div class="marquee-board">
+            <!-- Illuminated Carnival Bulbs Around Border -->
+            <div class="marquee-bulbs" aria-hidden="true" id="marqueeBulbs"></div>
+
+            <div class="marquee-inner">
+              <div class="marquee-header">
+                <span class="marquee-eyebrow">★ JOIN ZAKK'S 3RD BIRTHDAY SHOW ★</span>
+                <h2 class="marquee-title">When &amp; Where</h2>
+              </div>
+
+              <!-- Entire Details Block is Directly Clickable to Google Maps -->
+              <a
+                href="https://maps.app.goo.gl/9dciQDqSXgGb9wyJ6?g_st=ac"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="details-map-link"
+                id="detailsMapLink"
+                aria-label="Open Jollibee Bayani Road location on Google Maps"
+              >
+                <div class="detail-row" id="detailRow1">
+                  <div class="detail-icon icon-date" aria-hidden="true">📅</div>
+                  <div class="detail-copy">
+                    <span class="detail-label">DATE</span>
+                    <strong class="detail-value">January 30, 2027</strong>
+                    <span class="detail-sub">Saturday</span>
+                  </div>
+                </div>
+
+                <div class="detail-row" id="detailRow2">
+                  <div class="detail-icon icon-time" aria-hidden="true">⏰</div>
+                  <div class="detail-copy">
+                    <span class="detail-label">TIME</span>
+                    <strong class="detail-value">9:30 A.M.</strong>
+                    <span class="detail-sub">Showtime starts sharp!</span>
+                  </div>
+                </div>
+
+                <div class="detail-row detail-venue-row" id="detailRow3">
+                  <div class="detail-icon icon-venue" aria-hidden="true">📍</div>
+                  <div class="detail-copy">
+                    <span class="detail-label">VENUE · TAP FOR DIRECTIONS</span>
+                    <strong class="detail-value">Jollibee Bayani Road</strong>
+                    <span class="detail-map-chip">
+                      <span class="pin-pulse"></span>
+                      Open in Google Maps ↗
+                    </span>
+                  </div>
+                </div>
+              </a>
+
+              <!-- Countdown + Add-to-Calendar Action Bar -->
+              <div class="marquee-footer" id="detailFooter">
+                <div class="countdown-pill" id="countdownPill" aria-live="polite">
+                  <span class="cd-dot"></span>
+                  <span id="countdownText">Counting down to party time!</span>
+                </div>
+
+                <div class="marquee-actions">
+                  <a
+                    href="https://maps.app.goo.gl/9dciQDqSXgGb9wyJ6?g_st=ac"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-carnival btn-maps"
+                  >
+                    <span>🗺️</span> Get Directions
+                  </a>
+                  <button type="button" class="btn-carnival btn-calendar" id="addToCalendarBtn">
+                    <span>📆</span> Save Date
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCENE 3: GRAND FINALE — THANK YOU BOW & RSVP
+         ============================================================ -->
+    <section class="scene scene-3" id="scene3" aria-label="Thank You and RSVP">
+      <div class="scene-bg-wrap" id="s3BgWrap">
+        <picture>
+          <source srcset="assets/scene3-finale.webp" type="image/webp" />
+          <img src="assets/scene3-finale.jpg" alt="Grand finale carnival stage with crimson curtains, fairy lights, balloons, and fireworks" class="scene-bg s3-bg" />
+        </picture>
+        <div class="s3-spotlight-glow" aria-hidden="true"></div>
+        <div class="s3-ambient-scrim"></div>
+      </div>
+
+      <div class="s3-layout" id="s3Layout">
+
+        <!-- Zakk Performer's Thank-You Bow -->
+        <div class="s3-zakk-col" id="s3ZakkWrap">
+          <div class="finale-ribbon">
+            <span class="finale-ribbon-eyebrow">★ GRAND FINALE ★</span>
+            <h2 class="finale-title">Thank You!</h2>
+            <p class="finale-sub">Zakk can't wait to see you smile at his 3rd birthday carnival!</p>
+          </div>
+
+          <div class="zakk-stage zakk-s3-wrap">
+            <div class="zakk-ground-shadow shadow-gold"></div>
+            <div class="applause-stars" aria-hidden="true">
+              <span class="a-star st-1">✦</span>
+              <span class="a-star st-2">★</span>
+              <span class="a-star st-3">✦</span>
+            </div>
+            <picture>
+              <source srcset="assets/zakk-bow.webp" type="image/webp" />
+              <img src="assets/zakk-bow.png" alt="Zakk taking an adorable theatrical thank-you bow holding his red top hat" class="zakk-img zakk-interactive" id="zakkBow" />
+            </picture>
+          </div>
+        </div>
+
+        <!-- Carnival VIP Ticket RSVP Card -->
+        <div class="s3-rsvp-col" id="s3CardWrap">
+          <div class="rsvp-ticket">
+            <div class="ticket-notch notch-left" aria-hidden="true"></div>
+            <div class="ticket-notch notch-right" aria-hidden="true"></div>
+
+            <!-- Active Form View -->
+            <div class="rsvp-form-view" id="rsvpFormView">
+              <div class="ticket-header">
+                <span class="ticket-code">ADMIT ONE · VIP CARNIVAL PASS</span>
+                <h3 class="ticket-title">RSVP for Zakk's Party</h3>
+                <p class="ticket-sub">Let us know if you're joining the celebration on Jan 30, 2027!</p>
+              </div>
+
+              <form id="rsvpForm" novalidate>
+                <div class="form-group">
+                  <label for="guestName">Your Name / Family Name</label>
+                  <input
+                    type="text"
+                    id="guestName"
+                    name="guestName"
+                    placeholder="e.g., Tita Maria &amp; Family"
+                    autocomplete="name"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <span class="field-label">Will you be attending?</span>
+                  <div class="attend-toggle" role="radiogroup" aria-label="Attendance status">
+                    <label class="attend-option">
+                      <input type="radio" name="attendance" value="Yes, we'll be there!" checked />
+                      <span class="attend-pill">🎉 Yes, Count Us In!</span>
+                    </label>
+                    <label class="attend-option">
+                      <input type="radio" name="attendance" value="Sorry, can't make it" />
+                      <span class="attend-pill">💌 Send Warm Wishes</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="guest-counts-row" id="guestCountsRow">
+                  <div class="stepper-box">
+                    <label for="adultsCount">Adults</label>
+                    <div class="stepper">
+                      <button type="button" class="step-btn" data-step="adults" data-dir="-1" aria-label="Decrease adults">−</button>
+                      <input type="number" id="adultsCount" name="adults" value="2" min="0" max="15" readonly />
+                      <button type="button" class="step-btn" data-step="adults" data-dir="1" aria-label="Increase adults">+</button>
+                    </div>
+                  </div>
+                  <div class="stepper-box">
+                    <label for="kidsCount">Kids</label>
+                    <div class="stepper">
+                      <button type="button" class="step-btn" data-step="kids" data-dir="-1" aria-label="Decrease kids">−</button>
+                      <input type="number" id="kidsCount" name="kids" value="1" min="0" max="15" readonly />
+                      <button type="button" class="step-btn" data-step="kids" data-dir="1" aria-label="Increase kids">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="guestMessage">Birthday Wish for Zakk <span class="opt-tag">(Optional)</span></label>
+                  <input
+                    type="text"
+                    id="guestMessage"
+                    name="message"
+                    placeholder="Happy 3rd Birthday, Zakk! 🎈"
+                    maxlength="180"
+                  />
+                </div>
+
+                <p class="form-error" id="formError" role="alert" aria-live="polite"></p>
+
+                <button type="submit" class="btn-carnival btn-rsvp-submit" id="rsvpSubmitBtn">
+                  <span class="btn-text">🎟️ Confirm Carnival RSVP</span>
+                </button>
+
+                <!-- Optional Direct Google Form Fallback Link (hidden unless URL configured) -->
+                <div class="alt-rsvp-row" id="altRsvpRow">
+                  <a href="#" target="_blank" rel="noopener noreferrer" class="alt-google-link" id="googleFormLink" hidden>
+                    Or fill out via Google Form ↗
+                  </a>
+                </div>
+              </form>
+            </div>
+
+            <!-- Golden Pass Confirmation View (Shown after Auto-Saving to Google Sheets) -->
+            <div class="rsvp-success-view" id="rsvpSuccessView" hidden>
+              <div class="success-badge">🎟️</div>
+              <span class="saved-sheet-pill">✅ SAVED TO ZAKK'S GUEST LIST</span>
+              <h3 class="success-title" id="successTitle">Yay! You're on the Guest List!</h3>
+              <p class="success-subtitle" id="successSubtitle">We can't wait to celebrate Zakk Dracul Balen's 3rd Birthday with you!</p>
+
+              <div class="vip-pass-summary" id="vipPassSummary"></div>
+
+              <div class="success-actions">
+                <a
+                  href="https://maps.app.goo.gl/9dciQDqSXgGb9wyJ6?g_st=ac"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-carnival btn-maps"
+                >
+                  🗺️ Open Venue in Google Maps
+                </a>
+                <button type="button" class="btn-ghost-reset" id="resetRsvpBtn">
+                  Edit / Send Another RSVP
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Back-to-Top Replay Button -->
+          <button type="button" class="replay-btn" id="replayBtn">
+            ↑ Scroll Back to Carnival Entrance
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TRANSITION VELVET CARNIVAL CURTAINS (Scrubbed Both Ways!)
+         ============================================================ -->
+    <div class="curtain-overlay" id="curtainOverlay" aria-hidden="true">
+      <div class="curtain-valance" id="curtainValance"></div>
+      <div class="curtain-panel curtain-left" id="curtainLeft">
+        <div class="curtain-gold-trim"></div>
+      </div>
+      <div class="curtain-panel curtain-right" id="curtainRight">
+        <div class="curtain-gold-trim"></div>
+      </div>
+      <div class="curtain-emblem" id="curtainEmblem">
+        <span class="emblem-star">★</span>
+        <span class="emblem-num">3</span>
+        <span class="emblem-sub">ZAKK'S CARNIVAL</span>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         INTERACTIVE CANVAS FX LAYER (Confetti, Sparkles, Fairy Dust)
+         ============================================================ -->
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  </main>
+
+  <!-- Native Scroll Runway (Drives Continuous Forward & Reverse Timeline) -->
+  <div class="scroll-runway" id="scrollRunway" aria-hidden="true"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
