@@ -80,6 +80,7 @@ body {
   z-index: 10;
   background: #14192e;
   perspective: 1200px;
+  touch-action: pan-y;
 }
 
 /* ==========================================================================
@@ -280,18 +281,6 @@ body {
   50% { transform: translateY(-4px); }
 }
 
-/* Hidden Offscreen Host for Official YouTube IFrame Audio Player */
-.yt-music-host {
-  position: fixed;
-  width: 2px;
-  height: 2px;
-  left: -9999px;
-  bottom: 0;
-  opacity: 0.001;
-  pointer-events: none;
-  overflow: hidden;
-}
-
 /* ==========================================================================
    SHARED SCENE CONTAINER & BACKGROUNDS
    ========================================================================== */
@@ -305,9 +294,22 @@ body {
   visibility: hidden;
   pointer-events: none;
   will-change: opacity, transform;
+  touch-action: pan-y;
 }
 
 .scene.is-interactive {
+  pointer-events: none; /* Keep background touch-scroll flowing natively to window; only interactive cards/buttons enable pointer-events */
+}
+
+.scene:not(.is-interactive) * {
+  pointer-events: none !important;
+}
+
+.scene.is-interactive .zakk-img,
+.scene.is-interactive .scroll-cue,
+.scene.is-interactive .s2-details-col,
+.scene.is-interactive .mobile-tap-bubble,
+.scene.is-interactive .s3-rsvp-col {
   pointer-events: auto;
 }
 
@@ -418,6 +420,13 @@ body {
   30% { transform: translateY(-22px) scale(1.06) rotate(-2deg); }
   65% { transform: translateY(-4px) scale(0.97) rotate(1.5deg); }
   100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+.marquee-board,
+.rsvp-ticket,
+.s2-details-col,
+.s3-rsvp-col {
+  touch-action: pan-y;
 }
 
 /* ==========================================================================
@@ -1975,19 +1984,15 @@ body {
     pointer-events: auto;
   }
 
-  /* Scene 3 Mobile: Bowing Zakk Header + Compact VIP Ticket */
-  .scene-3.is-interactive .s3-layout {
-    pointer-events: auto;
-  }
-
+  /* Scene 3 Mobile: Bowing Zakk Header + Compact VIP Ticket (NEVER traps page touch scroll!) */
   .s3-layout {
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
     gap: 8px;
-    padding: 58px 14px max(12px, env(safe-area-inset-bottom));
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    padding: 54px 14px max(10px, env(safe-area-inset-bottom));
+    overflow: visible;
+    pointer-events: none;
   }
 
   .s3-zakk-col {
@@ -2007,21 +2012,21 @@ body {
   }
 
   .finale-ribbon-eyebrow {
-    font-size: 0.64rem;
-    padding: 3px 10px;
+    font-size: 0.62rem;
+    padding: 3px 9px;
   }
 
   .finale-title {
-    font-size: 1.72rem;
+    font-size: 1.58rem;
   }
 
   .finale-sub {
-    font-size: 0.78rem;
-    line-height: 1.28;
+    font-size: 0.75rem;
+    line-height: 1.25;
   }
 
   .zakk-s3-wrap {
-    height: clamp(122px, 18vh, 152px);
+    height: clamp(96px, 15.5vh, 136px);
     width: auto;
     margin-top: 0;
     flex: 0 0 auto;
@@ -2029,40 +2034,44 @@ body {
 
   .s3-rsvp-col {
     flex: 0 0 auto;
-    max-width: 400px;
-    gap: 7px;
+    max-width: 372px;
+    gap: 6px;
   }
 
   .rsvp-ticket {
-    padding: 13px 14px;
+    padding: 11px 13px;
     border-radius: 20px;
   }
 
   .ticket-header {
-    padding-bottom: 8px;
-    margin-bottom: 9px;
+    padding-bottom: 7px;
+    margin-bottom: 8px;
   }
 
   .ticket-title {
-    font-size: 1.22rem;
+    font-size: 1.15rem;
   }
 
   .ticket-sub {
-    font-size: 0.76rem;
+    font-size: 0.73rem;
   }
 
   #rsvpForm {
-    gap: 8px;
+    gap: 7px;
+  }
+
+  .form-group {
+    gap: 3px;
   }
 
   .form-group input[type="text"] {
-    padding: 8px 11px;
-    font-size: 0.88rem;
+    padding: 7px 11px;
+    font-size: 0.86rem;
   }
 
   .attend-pill {
     padding: 7px 6px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
 
   .step-btn {
@@ -2072,29 +2081,42 @@ body {
   }
 
   .btn-rsvp-submit {
-    padding: 10px 14px;
-    font-size: 0.92rem;
+    padding: 9px 14px;
+    font-size: 0.9rem;
   }
 
   .replay-btn {
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     padding: 6px 14px;
   }
 }
 
-/* Very Short Screens (e.g. iPhone SE 667px height) */
+/* Very Short Screens (e.g. iPhone SE 667px height or small Android phones) */
 @media (max-height: 700px) and (max-width: 767px) {
   .zakk-s1-wrap {
-    height: 35vh;
+    height: 34vh;
     bottom: 58px;
   }
 
   .zakk-s2-wrap {
-    height: 18vh;
+    height: 17vh;
   }
 
   .zakk-s3-wrap {
-    height: 16vh;
+    height: 13.5vh;
+  }
+}
+
+/* Mobile Virtual Keyboard Open State (keeps RSVP inputs cleanly visible without trapping scroll) */
+@media (max-height: 480px) and (max-width: 767px) {
+  .s3-zakk-col,
+  .replay-btn {
+    display: none;
+  }
+
+  .s3-layout {
+    justify-content: center;
+    padding-top: 48px;
   }
 }
 

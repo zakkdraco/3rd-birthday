@@ -67,11 +67,10 @@
     <span>Tap for Party Music: <strong>Can't Stop the Feeling!</strong></span>
   </button>
 
-  <!-- Background Audio Sources (Local MP3 preferred -> Official YouTube IFrame -> Web Audio Groove Fallback) -->
-  <audio id="bgAudio" preload="none" loop playsinline>
-    <source src="assets/music/cant-stop-the-feeling.mp3" type="audio/mpeg" />
+  <!-- Local MP3 Background Music (Fast, Zero External Trackers, Instant Loop) -->
+  <audio id="bgAudio" preload="auto" loop playsinline>
+    <source src="music/Trolls%20-%20Can%27t%20Stop%20The%20Feeling%21.mp3" type="audio/mpeg" />
   </audio>
-  <div id="ytMusicHost" class="yt-music-host" aria-hidden="true"></div>
 
   <!-- Fixed Full-Viewport 3D Multi-Plane Motion Stage -->
   <main class="stage-viewport" id="stageViewport">

@@ -18,19 +18,11 @@ const RSVP_CONFIG = {
 
 /**
  * --------------------------------------------------------------------------
- * BACKGROUND MUSIC CONFIGURATION — TROLLS "CAN'T STOP THE FEELING!"
+ * BACKGROUND MUSIC CONFIGURATION — LOCAL MP3 ("CAN'T STOP THE FEELING!")
  * --------------------------------------------------------------------------
- * Playback priority:
- *  1) Local MP3 at `assets/music/cant-stop-the-feeling.mp3` (if you place one)
- *  2) Official DreamWorks Trolls / Justin Timberlake YouTube IFrame Audio
- *     (automatically tries each official ID in order)
- *  3) Cheerful 113 BPM Web Audio dance-pop synth party groove fallback if offline
- *     or if a guest's browser/network blocks YouTube embeds
  */
 const MUSIC_CONFIG = {
-  localMp3Url: 'assets/music/cant-stop-the-feeling.mp3',
-  youtubeVideoIds: ['9QZ0N5bWwV8', 'ru0K8uYEZWw'],
-  volume: 55, // 0 to 100
+  volume: 0.55, // 0.0 to 1.0 (pleasant carnival background volume)
 };
 
 const EVENT_INFO = {
@@ -57,7 +49,6 @@ const EVENT_INFO = {
   const musicLabel = document.getElementById('musicLabel');
   const musicNudge = document.getElementById('musicNudge');
   const bgAudio = document.getElementById('bgAudio');
-  const ytMusicHost = document.getElementById('ytMusicHost');
 
   // Scene 1
   const scene1 = document.getElementById('scene1');
@@ -136,20 +127,12 @@ const EVENT_INFO = {
   };
 
   /* ========================================================================
-     BACKGROUND MUSIC CONTROLLER (Local MP3 -> YouTube Trolls -> Synth Groove)
+     LOCAL MP3 BACKGROUND MUSIC CONTROLLER (Zero Trackers, Smooth Fade-In!)
      ======================================================================== */
   let audioCtx = null;
   let musicPlaying = false;
   let userPausedMusic = false;
-  let musicSourceMode = 'pending'; // 'mp3' | 'youtube' | 'synth' | 'pending'
-  let mp3Available = null; // null = unchecked, true/false
-  let ytPlayer = null;
-  let ytReady = false;
-  let ytScriptLoaded = false;
-  let ytIdIndex = 0;
-  let pendingPlayAfterYtReady = false;
-  let synthTimer = null;
-  let synthStep = 0;
+  let fadeRaf = null;
 
   function ensureAudioCtx() {
     if (!audioCtx) {
@@ -197,261 +180,56 @@ const EVENT_INFO = {
     }
   }
 
-  // Probe once whether optional local MP3 exists (works on GitHub Pages / localhost)
-  async function checkLocalMp3() {
-    if (mp3Available !== null) return mp3Available;
-    if (window.location.protocol === 'file:') {
-      mp3Available = false;
-      return false;
-    }
-    try {
-      const res = await fetch(MUSIC_CONFIG.localMp3Url, { method: 'HEAD' });
-      const contentType = res.headers.get('content-type') || '';
-      mp3Available = res.ok && !contentType.includes('text/html');
-    } catch (_) {
-      mp3Available = false;
-    }
-    return mp3Available;
-  }
+  function fadeVolumeTo(targetVol, durationMs = 450) {
+    if (!bgAudio) return;
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    const startVol = bgAudio.volume;
+    const startTime = performance.now();
 
-  // Load Official YouTube IFrame Player API on demand
-  function loadYouTubePlayer(autoplayOnReady) {
-    pendingPlayAfterYtReady = autoplayOnReady;
-    if (ytReady && ytPlayer) {
-      if (autoplayOnReady) startYouTubePlayback();
-      return;
-    }
-    if (ytScriptLoaded) return;
-    ytScriptLoaded = true;
-
-    const createPlayer = () => {
-      if (!ytMusicHost || !window.YT || !window.YT.Player) return;
-      const vid = MUSIC_CONFIG.youtubeVideoIds[ytIdIndex] || '9QZ0N5bWwV8';
-      ytPlayer = new window.YT.Player(ytMusicHost, {
-        width: '200',
-        height: '200',
-        videoId: vid,
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          loop: 1,
-          playlist: vid,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          origin: window.location.origin !== 'null' ? window.location.origin : undefined,
-        },
-        events: {
-          onReady: (ev) => {
-            ytReady = true;
-            ev.target.setVolume(MUSIC_CONFIG.volume);
-            if (pendingPlayAfterYtReady && !userPausedMusic) {
-              startYouTubePlayback();
-            }
-          },
-          onStateChange: (ev) => {
-            if (window.YT && ev.data === window.YT.PlayerState.PLAYING) {
-              musicSourceMode = 'youtube';
-              stopSynthGroove();
-              updateMusicUI(true);
-            } else if (window.YT && ev.data === window.YT.PlayerState.ENDED) {
-              ev.target.seekTo(0);
-              ev.target.playVideo();
-            }
-          },
-          onError: () => {
-            // Try next official YouTube ID before falling back to upbeat Web Audio groove
-            ytIdIndex += 1;
-            if (ytIdIndex < MUSIC_CONFIG.youtubeVideoIds.length && ytPlayer) {
-              const nextId = MUSIC_CONFIG.youtubeVideoIds[ytIdIndex];
-              ytPlayer.loadPlaylist({ playlist: [nextId], index: 0 });
-              if (!userPausedMusic && pendingPlayAfterYtReady) {
-                ytPlayer.playVideo();
-              }
-            } else if (!userPausedMusic && pendingPlayAfterYtReady) {
-              musicSourceMode = 'synth';
-              startSynthGroove();
-              updateMusicUI(true);
-            }
-          },
-        },
-      });
-    };
-
-    if (window.YT && window.YT.Player) {
-      createPlayer();
-    } else {
-      window.onYouTubeIframeAPIReady = createPlayer;
-      const tag = document.createElement('script');
-      tag.src = 'https://www.youtube.com/iframe_api';
-      tag.async = true;
-      tag.onerror = () => {
-        if (!userPausedMusic && pendingPlayAfterYtReady) {
-          musicSourceMode = 'synth';
-          startSynthGroove();
-          updateMusicUI(true);
-        }
-      };
-      document.head.appendChild(tag);
-    }
-  }
-
-  function startYouTubePlayback() {
-    if (!ytPlayer || !ytReady) return;
-    try {
-      ytPlayer.unMute();
-      ytPlayer.setVolume(MUSIC_CONFIG.volume);
-      ytPlayer.playVideo();
-      musicSourceMode = 'youtube';
-      updateMusicUI(true);
-    } catch (_) {
-      musicSourceMode = 'synth';
-      startSynthGroove();
-      updateMusicUI(true);
-    }
-  }
-
-  // Cheerful 113 BPM Disco-Pop Party Groove Fallback (only used if MP3 & YouTube unavailable)
-  function startSynthGroove() {
-    if (synthTimer) return;
-    const ac = ensureAudioCtx();
-    if (!ac) return;
-    const stepMs = Math.round((60000 / 113) / 2); // Eighth-note pulse at 113 BPM
-    // Upbeat sunny C - Am - F - G disco-pop chord & bouncy bass progression
-    const chords = [
-      [261.63, 329.63, 392.0],  // C
-      [220.0, 261.63, 329.63],  // Am
-      [174.61, 220.0, 261.63],  // F
-      [196.0, 246.94, 293.66],  // G
-    ];
-    const bassRoots = [130.81, 110.0, 87.31, 98.0];
-
-    const playStep = () => {
-      if (!musicPlaying || musicSourceMode !== 'synth') return;
-      const now = ac.currentTime;
-      const bar = Math.floor(synthStep / 8) % 4;
-      const beatInBar = synthStep % 8;
-
-      // Bouncy funk bassline on 0, 2, 3, 5, 6
-      if ([0, 2, 3, 5, 6].includes(beatInBar)) {
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        osc.type = 'triangle';
-        const freq = beatInBar === 6 ? bassRoots[bar] * 1.5 : bassRoots[bar];
-        osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(0.09, now + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
-        osc.connect(g);
-        g.connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.22);
+    function step(now) {
+      const t = clamp((now - startTime) / durationMs, 0, 1);
+      bgAudio.volume = clamp(lerp(startVol, targetVol, t), 0, 1);
+      if (t < 1) {
+        fadeRaf = requestAnimationFrame(step);
+      } else {
+        fadeRaf = null;
       }
-
-      // Sunny offbeat pop-piano stabs on 0, 3, 6
-      if ([0, 3, 6].includes(beatInBar)) {
-        chords[bar].forEach((f) => {
-          const osc = ac.createOscillator();
-          const g = ac.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f * 2, now);
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.exponentialRampToValueAtTime(0.028, now + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-          osc.connect(g);
-          g.connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + 0.26);
-        });
-      }
-
-      // Crisp party handclap / snare pulse on beats 2 and 6
-      if (beatInBar === 2 || beatInBar === 6) {
-        const bufLen = Math.floor(ac.sampleRate * 0.06);
-        const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
-        const chData = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) {
-          chData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.28));
-        }
-        const noise = ac.createBufferSource();
-        noise.buffer = buf;
-        const filter = ac.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1800;
-        const g = ac.createGain();
-        g.gain.value = 0.045;
-        noise.connect(filter);
-        filter.connect(g);
-        g.connect(ac.destination);
-        noise.start(now);
-      }
-
-      synthStep++;
-    };
-
-    playStep();
-    synthTimer = setInterval(playStep, stepMs);
-  }
-
-  function stopSynthGroove() {
-    if (synthTimer) {
-      clearInterval(synthTimer);
-      synthTimer = null;
     }
+    fadeRaf = requestAnimationFrame(step);
   }
 
   async function startBackgroundMusic() {
+    if (!bgAudio) return false;
     userPausedMusic = false;
-    if (musicNudge) musicNudge.classList.add('is-hidden');
-
-    // 1) Try local MP3 first if present
-    const hasMp3 = await checkLocalMp3();
-    if (hasMp3 && bgAudio) {
-      try {
-        bgAudio.volume = MUSIC_CONFIG.volume / 100;
-        await bgAudio.play();
-        musicSourceMode = 'mp3';
-        updateMusicUI(true);
-        return;
-      } catch (_) {
-        // Fall through to YouTube if browser blocked audio
-      }
-    }
-
-    // 2) Official YouTube IFrame Player for Trolls "Can't Stop the Feeling!"
-    if (ytReady && ytPlayer) {
-      startYouTubePlayback();
-    } else {
+    try {
+      bgAudio.volume = 0.05;
+      await bgAudio.play();
+      fadeVolumeTo(MUSIC_CONFIG.volume, 500);
       updateMusicUI(true);
-      loadYouTubePlayer(true);
-      // Safety net: if YouTube takes >4s or is blocked silently, start synth groove until YT responds
-      setTimeout(() => {
-        if (musicPlaying && musicSourceMode === 'pending') {
-          musicSourceMode = 'synth';
-          startSynthGroove();
-        }
-      }, 4000);
+      return true;
+    } catch (_) {
+      // Browser blocked autoplay before user gesture; keep nudge visible
+      updateMusicUI(false);
+      return false;
     }
   }
 
   function pauseBackgroundMusic(byUser = true) {
     if (byUser) userPausedMusic = true;
-    if (bgAudio && !bgAudio.paused) bgAudio.pause();
-    if (ytPlayer && ytReady && typeof ytPlayer.pauseVideo === 'function') {
-      try {
-        ytPlayer.pauseVideo();
-      } catch (_) {}
+    if (fadeRaf) {
+      cancelAnimationFrame(fadeRaf);
+      fadeRaf = null;
     }
-    stopSynthGroove();
+    if (bgAudio && !bgAudio.paused) {
+      bgAudio.pause();
+    }
     updateMusicUI(false);
   }
 
-  // Pre-warm YouTube player silently so first tap starts music immediately!
-  checkLocalMp3().then((hasMp3) => {
-    if (!hasMp3 && MUSIC_CONFIG.youtubeVideoIds.length > 0) {
-      loadYouTubePlayer(false);
-    }
-  });
+  if (bgAudio) {
+    bgAudio.addEventListener('play', () => updateMusicUI(true));
+    bgAudio.addEventListener('pause', () => updateMusicUI(false));
+  }
 
   if (musicToggle) {
     musicToggle.addEventListener('click', (e) => {
@@ -471,23 +249,26 @@ const EVENT_INFO = {
     });
   }
 
-  // Auto-start gently on first user click/tap anywhere if not yet started or paused
-  let firstGestureHandled = false;
-  function handleFirstGesture(ev) {
-    if (firstGestureHandled) return;
-    // Ignore if user specifically clicked the music toggle button itself
-    if (musicToggle && musicToggle.contains(ev.target)) {
-      firstGestureHandled = true;
-      return;
-    }
-    firstGestureHandled = true;
-    if (!musicPlaying && !userPausedMusic) {
-      startBackgroundMusic();
-    }
-  }
-  window.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
+  // Try gentle autoplay immediately on load; if browser requires a tap/click, unlock on first gesture
+  startBackgroundMusic().then((started) => {
+    if (started) return;
+    let gestureDone = false;
+    const unlockOnGesture = (ev) => {
+      if (gestureDone) return;
+      if (musicToggle && musicToggle.contains(ev.target)) {
+        gestureDone = true;
+        return;
+      }
+      gestureDone = true;
+      if (!musicPlaying && !userPausedMusic) {
+        startBackgroundMusic();
+      }
+    };
+    window.addEventListener('pointerdown', unlockOnGesture, { once: true, passive: true });
+    window.addEventListener('keydown', unlockOnGesture, { once: true, passive: true });
+  });
 
-  // Respect mobile tab switching — pause when hidden, resume when returning
+  // Respect mobile tab switching & screen lock — pause when hidden, resume when returning
   let wasPlayingBeforeHide = false;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -661,15 +442,18 @@ const EVENT_INFO = {
 
       if (pt.type === 'sparkle') {
         const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2.2 + pt.phase));
-        ctx.save();
-        ctx.globalAlpha = twinkle * 0.75;
-        ctx.fillStyle = '#ffe994';
-        ctx.shadowColor = '#ffd166';
-        ctx.shadowBlur = 8;
+        // Lightweight two-circle soft halo (10x faster on mobile GPUs than ctx.shadowBlur!)
+        ctx.fillStyle = '#ffd166';
+        ctx.globalAlpha = twinkle * 0.24;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff3b0';
+        ctx.globalAlpha = twinkle * 0.8;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       } else {
         ctx.save();
         ctx.globalAlpha = confettiAlpha;
@@ -702,13 +486,21 @@ const EVENT_INFO = {
       ctx.fillRect(-bp.size * 0.6, -bp.size * 0.35, bp.size * 1.2, bp.size * 0.7);
       ctx.restore();
     }
+    ctx.globalAlpha = 1;
   }
 
+  let lastCanvasWidth = window.innerWidth;
   resizeCanvas();
   initAmbientParticles();
   window.addEventListener('resize', () => {
+    const newW = window.innerWidth;
     resizeCanvas();
-    initAmbientParticles();
+    // Only re-seed particles on width/orientation change, not mobile URL bar height shifts
+    if (Math.abs(newW - lastCanvasWidth) > 24) {
+      lastCanvasWidth = newW;
+      initAmbientParticles();
+    }
+    readScrollTarget();
   });
 
   // Tap Zakk for a joyful hop + sparkle burst!
