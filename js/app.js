@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ZAKK DRACUL BALEN TURNS 3 — BIDIRECTIONAL SCROLL MOTION ENGINE, MUSIC & RSVP
+   ZAKK DRACO BALEN TURNS 3 — BIDIRECTIONAL SCROLL MOTION ENGINE, MUSIC & RSVP
    ========================================================================== */
 
 /**
@@ -26,7 +26,7 @@ const MUSIC_CONFIG = {
 };
 
 const EVENT_INFO = {
-  celebrant: 'Zakk Dracul Balen',
+  celebrant: 'Zakk Draco Balen',
   age: 3,
   dateDisplay: 'January 30, 2027',
   timeDisplay: '9:30 A.M.',
@@ -344,9 +344,9 @@ const EVENT_INFO = {
         'DTSTAMP:20270101T000000Z',
         'DTSTART:20270130T013000Z',
         'DTEND:20270130T043000Z',
-        "SUMMARY:Zakk Dracul Balen's 3rd Birthday Carnival!",
+        "SUMMARY:Zakk Draco Balen's 3rd Birthday Carnival!",
         'LOCATION:Jollibee Bayani Road',
-        `DESCRIPTION:Step right up! Join us for Zakk Dracul Balen's 3rd Birthday Carnival at Jollibee Bayani Road.\\nGoogle Maps: ${EVENT_INFO.mapsUrl}`,
+        `DESCRIPTION:Step right up! Join us for Zakk Draco Balen's 3rd Birthday Carnival at Jollibee Bayani Road.\\nGoogle Maps: ${EVENT_INFO.mapsUrl}`,
         'END:VEVENT',
         'END:VCALENDAR',
       ].join('\r\n');
